@@ -6,6 +6,196 @@ class HELLO_WORLD_TEST is
 
       test("Say Hi!", HELLO_WORLD::hello, "Hello, World!");
 
+      -- Fixed by fmap-copy.patch.
+      test("FMAP copy of a void map", HELLO_WORLD_PROBE::fmap_copy_void, 0);
+      test("FMAP copy of a map emptied by delete", HELLO_WORLD_PROBE::fmap_copy_emptied, 0);
+      test("FMULTIMAP copy of a new multimap", HELLO_WORLD_PROBE::fmultimap_copy_new, 0);
+      test("FMULTIMAP copy of a multimap emptied by delete", HELLO_WORLD_PROBE::fmultimap_copy_emptied, 0);
+
+      -- Already worked; here for comparison.
+      test("FMAP copy leaves the original unchanged", HELLO_WORLD_PROBE::fmap_copy_independent, 12);
+      test("FMAP get", HELLO_WORLD_PROBE::fmap_get, 2);
+      test("FMAP has_ind after delete", HELLO_WORLD_PROBE::fmap_has_ind_after_delete, false);
+      test("FMAP size of a void map", HELLO_WORLD_PROBE::fmap_size_void, 0);
+      test("FMULTIMAP copy keeps every target", HELLO_WORLD_PROBE::fmultimap_copy_targets, 2);
+      test("FSET insert ignores duplicates", HELLO_WORLD_PROBE::fset_size, 2);
+      test("FSET test", HELLO_WORLD_PROBE::fset_test, true);
+      test("FSET delete", HELLO_WORLD_PROBE::fset_delete, 1);
+      test("FSET copy of a void set", HELLO_WORLD_PROBE::fset_copy_void, 0);
+      test("FSET union", HELLO_WORLD_PROBE::fset_union, 3);
+      test("FLIST top", HELLO_WORLD_PROBE::flist_top, 3);
+      test("FLIST pop", HELLO_WORLD_PROBE::flist_pop, "3 2");
+      test("FLIST copy leaves the original unchanged", HELLO_WORLD_PROBE::flist_copy_independent, 34);
+      test("ARRAY sort", HELLO_WORLD_PROBE::array_sort, "1 2 3");
+      test("ARRAY sort leaves the original unchanged", HELLO_WORLD_PROBE::array_sort_original, "3 1 2");
+      test("ARRAY copy", HELLO_WORLD_PROBE::array_copy, "3 1 2");
+      test("ARRAY reverse", HELLO_WORLD_PROBE::array_reverse, "2 1 3");
+      test("ARRAY index_of", HELLO_WORLD_PROBE::three_one_two.index_of(2), 2);
+      test("ARRAY contains", HELLO_WORLD_PROBE::three_one_two.contains(4), false);
+      test("LIST append", HELLO_WORLD_PROBE::list_append, "5 6");
+      test("FGAP_LIST insert", HELLO_WORLD_PROBE::fgap_list_insert, "7 8 9");
+      test("FSTR append", (#FSTR + "ab" + 'c' + 4).str, "abc4");
+      test("FSTR copy", HELLO_WORLD_PROBE::fstr_copy, "ab abc");
+
       finish;
    end;
 end; -- class HELLO_WORLD_TEST
+
+class HELLO_WORLD_PROBE is
+   -- Helpers for tests that need local variables.
+
+   fmap_copy_void : INT is
+      m : FMAP{STR,INT};
+      return m.copy.size;
+   end;
+
+   fmap_copy_emptied : INT is
+      m : FMAP{STR,INT};
+      m := m.insert("hammer", 12);
+      m := m.delete("hammer");
+      return m.copy.size;
+   end;
+
+   fmultimap_copy_new : INT is
+      return #FMULTIMAP{STR,INT}.copy.size;
+   end;
+
+   fmultimap_copy_emptied : INT is
+      m ::= #FMULTIMAP{STR,INT};
+      m := m.insert("saw", 3);
+      m := m.delete_all("saw");
+      return m.copy.size;
+   end;
+
+   fmap_copy_independent : INT is
+      m : FMAP{STR,INT};
+      m := m.insert("hammer", 12);
+      n ::= m.copy.insert("saw", 3);
+      return m.size * 10 + n.size;
+   end;
+
+   fmap_get : INT is
+      m : FMAP{STR,INT};
+      m := m.insert("a", 1).insert("b", 2);
+      return m.get("b");
+   end;
+
+   fmap_has_ind_after_delete : BOOL is
+      m : FMAP{STR,INT};
+      m := m.insert("a", 1).insert("b", 2).delete("a");
+      return m.has_ind("a");
+   end;
+
+   fmap_size_void : INT is
+      m : FMAP{STR,INT};
+      return m.size;
+   end;
+
+   fmultimap_copy_targets : INT is
+      m ::= #FMULTIMAP{STR,INT};
+      m := m.insert("saw", 3).insert("saw", 4);
+      return m.copy.n_targets("saw");
+   end;
+
+   fset_size : INT is
+      s : FSET{INT};
+      s := s.insert(3).insert(5).insert(3);
+      return s.size;
+   end;
+
+   fset_test : BOOL is
+      s : FSET{INT};
+      s := s.insert(3).insert(5);
+      return s.test(5) and ~s.test(4);
+   end;
+
+   fset_delete : INT is
+      s : FSET{INT};
+      s := s.insert(3).insert(5).delete(3);
+      return s.size;
+   end;
+
+   fset_copy_void : INT is
+      s : FSET{INT};
+      return s.copy.size;
+   end;
+
+   fset_union : INT is
+      s : FSET{INT};
+      t : FSET{INT};
+      s := s.insert(1).insert(2);
+      t := t.insert(2).insert(3);
+      return s.union(t).size;
+   end;
+
+   flist_top : INT is
+      l : FLIST{INT};
+      l := l.push(1).push(2).push(3);
+      return l.top;
+   end;
+
+   flist_pop : STR is
+      l : FLIST{INT};
+      l := l.push(1).push(2).push(3);
+      popped ::= l.pop;
+      return popped.str + " " + l.size;
+   end;
+
+   flist_copy_independent : INT is
+      l : FLIST{INT};
+      l := l.push(1).push(2).push(3);
+      c ::= l.copy.push(4);
+      return l.size * 10 + c.size;
+   end;
+
+   three_one_two : ARRAY{INT} is
+      res : ARRAY{INT} := |3, 1, 2|;
+      return res;
+   end;
+
+   private join(a : ARRAY{INT}) : STR is
+      res ::= #FSTR;
+      loop res := res + " ".separate!(a.elt!.str) end;
+      return res.str;
+   end;
+
+   array_sort : STR is
+      return join(three_one_two.sort);
+   end;
+
+   array_sort_original : STR is
+      a ::= three_one_two;
+      s ::= a.sort;
+      return join(a);
+   end;
+
+   array_copy : STR is
+      a ::= three_one_two;
+      c ::= a.copy;
+      c[0] := 9;
+      return join(a);
+   end;
+
+   array_reverse : STR is
+      return join(three_one_two.reverse);
+   end;
+
+   list_append : STR is
+      l ::= #LIST{INT};
+      l := l.append(5).append(6);
+      return l[0].str + " " + l[1];
+   end;
+
+   fgap_list_insert : STR is
+      g ::= #FGAP_LIST{INT};
+      g := g.append(7).append(9).insert(1, 8);
+      return g.get(0).str + " " + g.get(1) + " " + g.get(2);
+   end;
+
+   fstr_copy : STR is
+      f ::= #FSTR + "ab";
+      c ::= f.copy + 'c';
+      return f.str + " " + c.str;
+   end;
+
+end; -- class HELLO_WORLD_PROBE
