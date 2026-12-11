@@ -6,6 +6,55 @@ class HELLO_WORLD_TEST is
 
       test("Say Hi!", HELLO_WORLD::hello, "Hello, World!");
 
+      -- Fixed by float-hypot-mod-remainder.patch.
+      test("FLT hypot", 3.0.hypot(4.0), 5.0);
+      test("FLTD hypot", 3.0d.hypot(4.0d), 5.0d);
+      test("FLT mod", 350.0.mod(360.0), 350.0);
+      test("FLTD mod", 350.0d.mod(360.0d), 350.0d);
+      test("FLT negative mod", (-370.0).mod(360.0), -10.0);
+      test("FLTD negative mod", (-370.0d).mod(360.0d), -10.0d);
+      test("FLT remainder", 350.0.remainder(360.0), -10.0);
+      test("FLTD remainder", 350.0d.remainder(360.0d), -10.0d);
+
+      -- Already worked; here for comparison.
+      test("FLT abs", (-2.5).abs, 2.5);
+      test("FLTD abs", (-2.5d).abs, 2.5d);
+      test("FLT min", 2.5.min(1.5), 1.5);
+      test("FLTD max", 2.5d.max(1.5d), 2.5d);
+      test("FLT floor", 2.7.floor, 2.0);
+      test("FLTD floor", (-2.3d).floor, -3.0d);
+      test("FLT ceiling", 2.3.ceiling, 3.0);
+      test("FLTD ceiling", (-2.7d).ceiling, -2.0d);
+      test("FLT round", 2.6.round, 3.0);
+      test("FLTD round", (-2.6d).round, -3.0d);
+      test("FLT truncate", (-2.7).truncate, -2.0);
+      test("FLTD truncate", 2.7d.truncate, 2.0d);
+      test("FLT sqrt", 16.0.sqrt, 4.0);
+      test("FLTD sqrt", 2.0d.sqrt.square.is_within(1.0e-12d, 2.0d), true);
+      test("FLT pow", 2.0.pow(10.0), 1024.0);
+      test("FLTD pow", 2.0d.pow(0.5d).is_within(1.0e-12d, 2.0d.sqrt), true);
+      test("FLT exp", 0.0.exp, 1.0);
+      test("FLTD exp and log", 3.0d.exp.log.is_within(1.0e-12d, 3.0d), true);
+      test("FLT log", 1.0.log, 0.0);
+      test("FLTD log10", 1000.0d.log10.is_within(1.0e-12d, 3.0d), true);
+      test("FLT sin", 0.0.sin, 0.0);
+      test("FLTD sin", FLTD::half_pi.sin.is_within(1.0e-12d, 1.0d), true);
+      test("FLT cos", 0.0.cos, 1.0);
+      test("FLTD cos", FLTD::pi.cos.is_within(1.0e-12d, -1.0d), true);
+      test("FLTD atan2", 1.0d.atan2(1.0d).is_within(1.0e-12d, FLTD::quarter_pi), true);
+
+      test("FLT is_nan", (FLT::infinity - FLT::infinity).is_nan, true);
+      test("FLTD is_nan", 1.0d.is_nan, false);
+      test("FLTD is_inf", FLTD::infinity.is_inf, true);
+      test("FLTD is_finite", FLTD::infinity.is_finite, false);
+      test("FLTD is_zero of zero", 0.0d.is_zero, true);
+      test("FLTD is_zero", 1.0d.is_zero, false);
+      test("FLTD is_normal", 1.0d.is_normal, true);
+      test("FLTD is_normal of zero", 0.0d.is_normal, false);
+      test("FLTD is_subnormal", 1.0d.is_subnormal, false);
+      test("FLT is_integral", 3.0.is_integral, true);
+      test("FLTD is_integral", 2.5d.is_integral, false);
+
       finish;
    end;
 end; -- class HELLO_WORLD_TEST
