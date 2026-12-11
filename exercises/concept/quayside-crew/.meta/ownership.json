@@ -1,0 +1,12 @@
+{
+  "tasks": {
+    "CRANE_DRIVER": 1,
+    "TALLY_CLERK": 1,
+    "LASHER": 1,
+    "SHIFT::crates": 2,
+    "SHIFT::report": 2,
+    "QUAYSIDE_CREW::total_crates": 3,
+    "QUAYSIDE_CREW::busiest": 3
+  },
+  "requires-task1-to-compile": true
+}

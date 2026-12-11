@@ -1,0 +1,17 @@
+{
+  "authors": [
+    "keiravillekode"
+  ],
+  "files": {
+    "solution": [
+      "quayside_crew.sa"
+    ],
+    "test": [
+      "quayside_crew_test.sa"
+    ],
+    "exemplar": [
+      ".meta/exemplar.sa"
+    ]
+  },
+  "blurb": "Learn about partial classes by rostering the crew that unloads a cargo ship."
+}

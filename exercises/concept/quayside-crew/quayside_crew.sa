@@ -1,0 +1,44 @@
+partial class SHIFT is
+
+   readonly attr name : STR;
+
+   stub job : STR;
+   stub rate : INT;
+
+   create(name : STR) : SAME is
+      worker ::= new;
+      worker.name := name;
+      return worker;
+   end;
+
+   -- Replace each `raise "unimplemented";` with the real body.
+
+   crates(hours : INT) : INT is
+      raise "unimplemented";
+   end;
+
+   report(hours : INT) : STR is
+      raise "unimplemented";
+   end;
+
+end; -- partial class SHIFT
+
+abstract class $CREW is
+   name : STR;
+   crates(hours : INT) : INT;
+   report(hours : INT) : STR;
+end; -- abstract class $CREW
+
+-- Write CRANE_DRIVER, TALLY_CLERK and LASHER here.
+
+class QUAYSIDE_CREW is
+
+   total_crates(crew : ARRAY{$CREW}, hours : INT) : INT is
+      raise "unimplemented";
+   end;
+
+   busiest(crew : ARRAY{$CREW}, hours : INT) : STR is
+      raise "unimplemented";
+   end;
+
+end; -- class QUAYSIDE_CREW

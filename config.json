@@ -331,6 +331,19 @@
         "status": "beta"
       },
       {
+        "slug": "quayside-crew",
+        "name": "Quayside Crew",
+        "uuid": "34d703ef-0be6-4e02-8b61-396d433a3166",
+        "concepts": [
+          "partial-classes"
+        ],
+        "prerequisites": [
+          "classes-with-state",
+          "code-inclusion"
+        ],
+        "status": "beta"
+      },
+      {
         "slug": "bush-walk",
         "name": "Bush Walk",
         "uuid": "64b36bde-2ac7-45c6-9e24-be5d8f7cc379",
@@ -1748,6 +1761,11 @@
       "uuid": "38381813-b931-4793-89f9-244a97b2066b",
       "slug": "code-inclusion",
       "name": "Code Inclusion"
+    },
+    {
+      "uuid": "2db2b941-8175-40cb-a91d-8b1d84f1e6b9",
+      "slug": "partial-classes",
+      "name": "Partial Classes"
     },
     {
       "uuid": "963a400c-cc1c-4921-9262-095b3d504922",

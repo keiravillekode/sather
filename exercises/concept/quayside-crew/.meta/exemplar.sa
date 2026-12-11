@@ -1,0 +1,83 @@
+partial class SHIFT is
+
+   readonly attr name : STR;
+
+   -- What each kind of crew member has to say for itself.
+   stub job : STR;
+   stub rate : INT;
+
+   create(name : STR) : SAME is
+      worker ::= new;
+      worker.name := name;
+      return worker;
+   end;
+
+   -- Written once, and the same for everyone on the quay.
+   crates(hours : INT) : INT is
+      return rate * hours;
+   end;
+
+   report(hours : INT) : STR is
+      return name + ", " + job + ": " + crates(hours) + " crates";
+   end;
+
+end; -- partial class SHIFT
+
+abstract class $CREW is
+   name : STR;
+   crates(hours : INT) : INT;
+   report(hours : INT) : STR;
+end; -- abstract class $CREW
+
+class CRANE_DRIVER < $CREW is
+
+   include SHIFT;
+
+   job : STR is return "crane driver"; end;
+
+   rate : INT is return 20; end;
+
+end; -- class CRANE_DRIVER
+
+class TALLY_CLERK < $CREW is
+
+   include SHIFT;
+
+   job : STR is return "tally clerk"; end;
+
+   rate : INT is return 45; end;
+
+end; -- class TALLY_CLERK
+
+class LASHER < $CREW is
+
+   include SHIFT;
+
+   job : STR is return "lasher"; end;
+
+   rate : INT is return 12; end;
+
+end; -- class LASHER
+
+class QUAYSIDE_CREW is
+
+   total_crates(crew : ARRAY{$CREW}, hours : INT) : INT is
+      total ::= 0;
+      loop
+         total := total + crew.elt!.crates(hours);
+      end;
+      return total;
+   end;
+
+   busiest(crew : ARRAY{$CREW}, hours : INT) : STR is
+      best ::= crew[0];
+      loop
+         worker ::= crew.elt!;
+         if worker.crates(hours) > best.crates(hours) then
+            best := worker;
+         end;
+      end;
+      return best.name;
+   end;
+
+end; -- class QUAYSIDE_CREW

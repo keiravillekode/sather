@@ -1,0 +1,69 @@
+class QUAYSIDE_CREW_TEST is
+   include EXERCISM_TEST;
+
+   main is
+      class_name("QUAYSIDE_CREW");
+
+      -- Task 1
+      mere ::= #CRANE_DRIVER("Mere");
+      test("the crane driver has a name", mere.name, "Mere");
+      test("and a job", mere.job, "crane driver");
+      test("and a rate", mere.rate, 20);
+
+      sione ::= #TALLY_CLERK("Sione");
+      test("the tally clerk has a name", sione.name, "Sione");
+      test("and a job", sione.job, "tally clerk");
+      test("and a rate", sione.rate, 45);
+
+      ana ::= #LASHER("Ana");
+      test("the lasher has a name", ana.name, "Ana");
+      test("and a job", ana.job, "lasher");
+      test("and a rate", ana.rate, 12);
+
+      test("a second crane driver has the same job",
+           #CRANE_DRIVER("Tevita").job, "crane driver");
+      test("and a name of their own", #CRANE_DRIVER("Tevita").name, "Tevita");
+
+      -- Task 2
+      test("the crane driver's crates in two hours", mere.crates(2), 40);
+      test("the tally clerk's in two hours", sione.crates(2), 90);
+      test("the lasher's in two hours", ana.crates(2), 24);
+      test("nobody shifts anything in no time", mere.crates(0), 0);
+      test("a full shift on the crane", mere.crates(8), 160);
+
+      test("the crane driver reports",
+           mere.report(2), "Mere, crane driver: 40 crates");
+      test("the tally clerk reports",
+           sione.report(2), "Sione, tally clerk: 90 crates");
+      test("the lasher reports",
+           ana.report(3), "Ana, lasher: 36 crates");
+      test("a report for no hours",
+           ana.report(0), "Ana, lasher: 0 crates");
+
+      -- Task 3
+      crew : ARRAY{$CREW} := |mere, sione, ana|;
+      test("the whole crew for an hour",
+           QUAYSIDE_CREW::total_crates(crew, 1), 77);
+      test("the whole crew for a shift",
+           QUAYSIDE_CREW::total_crates(crew, 8), 616);
+
+      cranes : ARRAY{$CREW} := |mere, #CRANE_DRIVER("Tevita")|;
+      test("two of the same job",
+           QUAYSIDE_CREW::total_crates(cranes, 3), 120);
+
+      alone : ARRAY{$CREW} := |ana|;
+      test("a crew of one", QUAYSIDE_CREW::total_crates(alone, 5), 60);
+
+      test("the busiest of the crew", QUAYSIDE_CREW::busiest(crew, 4), "Sione");
+      test("the busiest of a crew of one",
+           QUAYSIDE_CREW::busiest(alone, 4), "Ana");
+
+      slow : ARRAY{$CREW} := |ana, mere|;
+      test("the busiest need not come first",
+           QUAYSIDE_CREW::busiest(slow, 2), "Mere");
+      test("the first of two equals is the busiest",
+           QUAYSIDE_CREW::busiest(cranes, 2), "Mere");
+
+      finish;
+   end;
+end; -- class QUAYSIDE_CREW_TEST
